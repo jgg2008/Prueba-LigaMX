@@ -45,7 +45,7 @@ header{padding:34px 0 22px;border-bottom:1px solid var(--border)}
 button,.seg button{font-family:'Instrument Sans';font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:8px 14px;cursor:pointer;transition:background .15s,border-color .15s}
 button:hover{border-color:rgba(242,239,230,.25)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--tg);outline-offset:2px}
-button.icon{width:42px;height:38px;display:inline-flex;align-items:center;justify-content:center;padding:0}
+button.icon{width:44px;height:40px;display:inline-flex;align-items:center;justify-content:center;padding:0}
 button.icon svg{width:16px;height:16px;fill:var(--ink)}
 .seg{display:inline-flex;background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden}
 .seg button{border:0;border-radius:0;background:transparent;color:var(--muted)}
@@ -59,7 +59,24 @@ select{font-family:'Instrument Sans';font-size:14px;color:var(--ink);background:
 
 /* ---------- pitch ---------- */
 .pitchcard{background:var(--panel2);border:1px solid var(--border);border-radius:var(--radius);padding:10px;position:relative}
+.pitchscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:8px;scrollbar-width:thin}
 #pitch{display:block;width:100%;height:auto}
+.swipehint{display:none;font-size:12px;color:var(--faint);padding:6px 10px 0}
+@media(max-width:700px){
+  #pitch{min-width:740px}
+  .swipehint{display:block}
+  .hint .kb{display:none}
+}
+@media(max-width:640px){
+  header{padding:22px 0 16px}
+  .controls #scrub{order:8;flex-basis:calc(100% - 70px);min-width:0}
+  .controls #minlab{order:9}
+  .seg{margin-left:auto}
+  #clock{min-width:0;padding:4px 10px;font-size:11px}
+  .wrap{padding:0 14px}
+  section{padding:26px 0 6px}
+  #hitos{grid-auto-columns:220px}
+}
 .leg{display:flex;flex-wrap:wrap;gap:18px;padding:12px 10px 6px;font-size:12.5px;color:var(--muted)}
 .leg span{display:inline-flex;align-items:center;gap:6px}
 .sw{width:11px;height:11px;border-radius:3px;display:inline-block}
@@ -156,10 +173,11 @@ footer a{color:var(--muted)}
         <button id="mTiros" role="tab" aria-selected="false">Mapa de tiros</button>
       </div>
     </div>
-    <p class="hint">Barra espaciadora: reproducir · Flechas ← →: avanzar minuto · Clic en un hito o marcador: saltar a ese momento</p>
+    <p class="hint"><span class="kb">Barra espaciadora: reproducir · Flechas ← →: avanzar minuto · </span>Clic en un hito o marcador: saltar a ese momento</p>
 
     <div class="pitchcard">
-      <svg id="pitch" viewBox="0 0 1130 850" role="img" aria-label="Cancha de fútbol usada como línea de tiempo con la inercia minuto a minuto y los hitos del partido Tijuana 3-1 Tigres"></svg>
+      <div class="pitchscroll"><svg id="pitch" viewBox="0 0 1130 850" role="img" aria-label="Cancha de fútbol usada como línea de tiempo con la inercia minuto a minuto y los hitos del partido Tijuana 3-1 Tigres"></svg></div>
+      <div class="swipehint">Desliza lateralmente para recorrer la cancha · toca una barra o un tiro para ver el detalle</div>
       <div id="tip"></div>
       <div class="leg">
         <span><span class="sw" style="background:var(--tj)"></span>Dominio Tijuana</span>
@@ -338,7 +356,7 @@ el('text',{x:X(97),y:Y(68)+62,...lblStyle,'text-anchor':'end',fill:'rgba(240,180
 const gMom=el('g',{class:'layer',id:'layerMom'});
 /* resplandor de zonas de ataque: 3 bandas (alta, central, baja) que se encienden con la inercia */
 const gZones=el('g',{'clip-path':'url(#clipPitch)'},gMom);
-const LANE=68/3, GW=150;
+const LANE=68/3, GW=185;
 const laneRects=[],laneLbls=[];
 for(let i=0;i<3;i++){
   const r=el('rect',{x:0,y:Y(i*LANE)+2,width:GW,height:LANE*S-4,rx:8,fill:'url(#gTJ)'},gZones);
@@ -358,16 +376,17 @@ function glow(m,v){
   const on=Math.abs(v)>=6;
   const mix=laneMix(m,v);
   const cx=X(mx(m));
-  const lx=cx>X(92)?cx-58:cx+58;
+  const lx=cx>X(92)?cx-70:cx+70;
+  const pow=Math.pow(Math.abs(v)/100,0.7);
   laneRects.forEach((r,i)=>{
     r.setAttribute('x',cx-GW/2);
     if(on)r.setAttribute('fill',mix.team);
-    r.style.fillOpacity=on?(0.6*(mix.lanes[i]/100)*(Math.abs(v)/100)).toFixed(3):0;
+    r.style.fillOpacity=on?(0.95*(mix.lanes[i]/100)*pow).toFixed(3):0;
   });
   laneLbls.forEach((t,i)=>{
     t.setAttribute('x',lx);
     if(on)t.textContent=mix.lanes[i]+'%';
-    t.style.opacity=on&&Math.abs(v)>=25?Math.min(0.25+Math.abs(v)/160,0.85).toFixed(2):0;
+    t.style.opacity=on&&Math.abs(v)>=20?Math.min(0.35+Math.abs(v)/140,0.95).toFixed(2):0;
   });
 }
 el('line',{x1:X(0),y1:CY,x2:X(105),y2:CY,stroke:'rgba(242,239,230,.22)','stroke-width':1.5,'stroke-dasharray':'2 5'},gMom);
@@ -439,29 +458,41 @@ function drawShots(arr,team,mirror){
 drawShots(SH,TJ,false);
 drawShots(SA,TG,true);
 
-/* ============ tooltip ============ */
-const tip=document.getElementById('tip'), pc=document.querySelector('.pitchcard');
+/* ============ tooltip (mouse y táctil) ============ */
+const tip=document.getElementById('tip'), pc=document.querySelector('.pitchcard'), ps=document.querySelector('.pitchscroll');
+let tipTimer=null;
 function showTip(html,ev){
   tip.innerHTML=html;tip.style.display='block';
   const r=pc.getBoundingClientRect();
   let l=ev.clientX-r.left+14, t=ev.clientY-r.top-34;
-  if(l>r.width-230)l-=250; tip.style.left=l+'px';tip.style.top=t+'px';
+  l=Math.max(8,Math.min(l,r.width-185)); t=Math.max(4,t);
+  tip.style.left=l+'px';tip.style.top=t+'px';
 }
-svg.addEventListener('mousemove',ev=>{
+function hideTip(){tip.style.display='none'}
+function handlePoint(ev){
   const target=ev.target;
-  if(target.__tip){showTip(target.__tip,ev);return}
+  if(target.__tip){showTip(target.__tip,ev);return true}
   if(mode==='mom'){
     const r=svg.getBoundingClientRect();
     const uxp=(ev.clientX-r.left)/r.width*1130, uyp=(ev.clientY-r.top)/r.height*850;
-    if(uxp<X(0)||uxp>X(105)||uyp<Y(0)||uyp>Y(68)){tip.style.display='none';return}
+    if(uxp<X(0)||uxp>X(105)||uyp<Y(0)||uyp>Y(68)){hideTip();return false}
     let best=0,d=1e9;
     MOM.forEach((p,i)=>{const dd=Math.abs(X(mx(p[0]))-uxp);if(dd<d){d=dd;best=i}});
     const v=MOM[best][1];
     const who=v>10?'domina Tijuana':(v<-10?'domina Tigres':'equilibrado');
     showTip(`<b>${fmt(MOM[best][0])}</b> · ${who} (${Math.abs(v)})`,ev);
-  } else tip.style.display='none';
+    return true;
+  }
+  hideTip();return false;
+}
+svg.addEventListener('pointermove',ev=>{if(ev.pointerType==='mouse')handlePoint(ev)});
+svg.addEventListener('pointerdown',ev=>{
+  if(ev.pointerType==='mouse')return;
+  clearTimeout(tipTimer);
+  if(handlePoint(ev))tipTimer=setTimeout(hideTip,2600);
 });
-svg.addEventListener('mouseleave',()=>tip.style.display='none');
+svg.addEventListener('pointerleave',ev=>{if(ev.pointerType==='mouse')hideTip()});
+ps.addEventListener('scroll',hideTip,{passive:true});
 
 /* ============ hitos ============ */
 const hbox=document.getElementById('hitos');
@@ -476,7 +507,7 @@ HITOS.forEach(h=>{
 /* ============ motor de reproducción ============ */
 const scoreEl=document.getElementById('score'),clockEl=document.getElementById('clock'),feedEl=document.getElementById('feed');
 const lab=document.getElementById('minlab'),scrub=document.getElementById('scrub');
-let idx=N-1,playing=false,timer=null,mode='mom';
+let idx=N-1,playing=false,timer=null,mode='mom',booted=false;
 function setIdx(i){
   idx=Math.max(0,Math.min(N-1,i));
   const m=MOM[idx][0], v=MOM[idx][1];
@@ -490,6 +521,11 @@ function setIdx(i){
   cursor.setAttribute('x1',cx);cursor.setAttribute('x2',cx);
   cursor.setAttribute('opacity',idx<N-1?0.9:0);
   glow(m,idx<N-1||playing?v:0);
+  if(booted && ps.scrollWidth>ps.clientWidth+8){
+    const pxpos=cx/1130*ps.scrollWidth;
+    const tgt=Math.max(0,Math.min(pxpos-ps.clientWidth/2,ps.scrollWidth-ps.clientWidth));
+    ps.scrollTo({left:tgt,behavior:playing&&!reduced?'smooth':'auto'});
+  }
   const tipY=v>0?CY-Math.abs(v)/100*AMP-16:(v<0?CY+Math.abs(v)/100*AMP+16:CY-16);
   ballG.setAttribute('transform',`translate(${cx},${tipY})`);
   ballG.setAttribute('opacity',idx<N-1||playing?1:0);
@@ -615,6 +651,8 @@ zones('zonesH',[47,29,24],TJ);
 zones('zonesA',[35,27,38],TG);
 
 setIdx(N-1);
+booted=true;
+if(ps.scrollWidth>ps.clientWidth+8) ps.scrollLeft=(ps.scrollWidth-ps.clientWidth)/2;
 </script>
 </body>
 </html>
