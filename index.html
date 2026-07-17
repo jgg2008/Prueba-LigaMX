@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tijuana 3-1 Tigres · La cancha del tiempo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0A0F0C; --panel:#111A14; --panel2:#0E1611;
+  --grassA:#10231A; --grassB:#0D1E16;
+  --line:rgba(214,232,220,.30); --line-soft:rgba(214,232,220,.14);
+  --ink:#F2EFE6; --muted:#93A79A; --faint:#5E6F64;
+  --tj:#E24444; --tj-deep:#C8252C; --tg:#F0B429; --tg-deep:#C98500;
+  --border:rgba(242,239,230,.09); --radius:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:'Instrument Sans',system-ui,sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.eyebrow{font-family:'Archivo';font-weight:700;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+h2.sec{font-family:'Archivo';font-weight:800;font-size:clamp(20px,3vw,26px);letter-spacing:-.01em;margin:0 0 4px}
+.sub{color:var(--muted);font-size:14px;max-width:70ch}
+
+/* ---------- header / scoreboard ---------- */
+header{padding:34px 0 22px;border-bottom:1px solid var(--border)}
+.scoreline{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;margin-top:16px}
+.team{display:flex;align-items:center;gap:12px;min-width:0}
+.team.right{justify-content:flex-end;text-align:right}
+.chip{width:16px;height:16px;border-radius:4px;flex:none}
+.tname{font-family:'Archivo';font-weight:800;font-size:clamp(20px,3.4vw,34px);letter-spacing:-.01em;white-space:nowrap}
+.tsub{font-size:12px;color:var(--muted)}
+.scorebox{text-align:center}
+#score{font-family:'Archivo';font-weight:800;font-size:clamp(40px,7vw,64px);letter-spacing:.04em;line-height:1;font-variant-numeric:tabular-nums}
+#clock{display:inline-block;margin-top:8px;font-family:'Archivo';font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:4px 14px;min-width:210px}
+#clock.live{color:var(--ink);border-color:rgba(226,68,68,.5)}
+#feed{margin-top:12px;text-align:center;color:var(--muted);font-size:14px;min-height:22px;transition:color .3s}
+#feed.hot{color:var(--ink)}
+.meta{margin-top:6px;text-align:center;color:var(--faint);font-size:12.5px}
+
+/* ---------- controls ---------- */
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:26px 0 14px}
+button,.seg button{font-family:'Instrument Sans';font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:8px 14px;cursor:pointer;transition:background .15s,border-color .15s}
+button:hover{border-color:rgba(242,239,230,.25)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--tg);outline-offset:2px}
+button.icon{width:42px;height:38px;display:inline-flex;align-items:center;justify-content:center;padding:0}
+button.icon svg{width:16px;height:16px;fill:var(--ink)}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;color:var(--muted)}
+.seg button.on{background:rgba(242,239,230,.10);color:var(--ink)}
+#scrub{flex:1;min-width:160px;appearance:none;height:4px;border-radius:2px;background:linear-gradient(to right,var(--tj),var(--tg));cursor:pointer}
+#scrub::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border-radius:50%;background:var(--ink);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--border)}
+#scrub::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--ink);border:3px solid var(--bg)}
+#minlab{font-family:'Archivo';font-weight:700;font-size:14px;min-width:56px;text-align:right;font-variant-numeric:tabular-nums}
+select{font-family:'Instrument Sans';font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+.hint{font-size:12.5px;color:var(--faint);margin:-4px 0 10px}
+
+/* ---------- pitch ---------- */
+.pitchcard{background:var(--panel2);border:1px solid var(--border);border-radius:var(--radius);padding:10px;position:relative}
+#pitch{display:block;width:100%;height:auto}
+.leg{display:flex;flex-wrap:wrap;gap:18px;padding:12px 10px 6px;font-size:12.5px;color:var(--muted)}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:11px;height:11px;border-radius:3px;display:inline-block}
+#tip{position:absolute;display:none;background:#1A241D;border:1px solid rgba(242,239,230,.18);border-radius:10px;padding:7px 11px;font-size:12.5px;pointer-events:none;z-index:9;white-space:nowrap;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+#tip b{font-family:'Archivo';font-weight:700}
+.layer{transition:opacity .45s}
+.layer.off{opacity:0;pointer-events:none}
+@keyframes pulse{0%{r:9;opacity:.8}100%{r:26;opacity:0}}
+.pulse{animation:pulse 2.2s ease-out infinite}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none;opacity:0}}
+
+/* ---------- hitos ---------- */
+#hitos{display:grid;grid-auto-flow:column;grid-auto-columns:250px;gap:12px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x proximity}
+.hito{scroll-snap-align:start;background:var(--panel);border:1px solid var(--border);border-left:3px solid var(--faint);border-radius:12px;padding:14px 16px;cursor:pointer;transition:border-color .2s,background .2s,opacity .2s;opacity:.55}
+.hito .t{font-family:'Archivo';font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+.hito .k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;margin:2px 0 6px}
+.hito .d{font-size:13px;color:var(--muted);line-height:1.45}
+.hito.passed{opacity:1}
+.hito.active{opacity:1;background:#16211A;border-color:rgba(242,239,230,.25)}
+.hito.tjc{border-left-color:var(--tj)} .hito.tjc .k{color:var(--tj)}
+.hito.tgc{border-left-color:var(--tg)} .hito.tgc .k{color:var(--tg)}
+.hito.neu{border-left-color:var(--faint)} .hito.neu .k{color:var(--muted)}
+.hito.red{border-left-color:#D03B3B} .hito.red .k{color:#E36B6B}
+
+/* ---------- data grid ---------- */
+section{padding:34px 0 8px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1.25fr .75fr}
+@media(max-width:900px){.g2{grid-template-columns:1fr}.scoreline{grid-template-columns:1fr auto 1fr}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px}
+.card h3{font-family:'Archivo';font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0 6px}
+.kpi{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.kpi .v{font-family:'Archivo';font-weight:800;font-size:26px;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:12.5px;color:var(--muted);margin-top:2px}
+.statrow{padding:9px 0;border-bottom:1px solid var(--border)}
+.statrow:last-child{border-bottom:0}
+.statrow .lbls{display:flex;justify-content:space-between;font-size:13.5px;font-variant-numeric:tabular-nums}
+.statrow .lbls .n{color:var(--muted);font-size:12.5px}
+.track{display:flex;gap:3px;height:5px;margin-top:5px}
+.track i{border-radius:3px;display:block}
+.zone{display:flex;align-items:center;gap:10px;font-size:13px;margin:7px 0}
+.zone .zl{width:70px;color:var(--muted);font-size:12.5px}
+.zone .zb{flex:1;height:16px;border-radius:4px;background:rgba(242,239,230,.05);overflow:hidden;display:flex}
+.zone .zb i{display:block;height:100%}
+.zone .zv{width:74px;font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--muted)}
+footer{padding:36px 0 46px;color:var(--faint);font-size:12.5px;border-top:1px solid var(--border);margin-top:36px}
+footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Liga MX · Apertura 2026 · Jornada 1 · Estadio Caliente, Tijuana</div>
+    <div class="scoreline">
+      <div class="team"><span class="chip" style="background:var(--tj)"></span>
+        <div><div class="tname">Tijuana</div><div class="tsub">4-1-4-1 · DT Sebastián Abreu</div></div>
+      </div>
+      <div class="scorebox">
+        <div id="score">3 - 1</div>
+        <div id="clock">Final</div>
+      </div>
+      <div class="team right">
+        <div><div class="tname">Tigres</div><div class="tsub">4-2-3-1 · DT Guido Pizarro</div></div>
+        <span class="chip" style="background:var(--tg)"></span>
+      </div>
+    </div>
+    <div id="feed">Pulsa reproducir para revivir el partido minuto a minuto</div>
+    <div class="meta">Viernes 17 de julio de 2026 · Árbitro: Ismael López Peñuelas · Fuente: datos Opta vía FotMob</div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2 class="sec">La cancha del tiempo</h2>
+    <p class="sub">El partido corre de portería a portería: el saque inicial vive en la línea de gol izquierda, la línea de medio campo es el descanso (45') y el pitazo final cae sobre la línea de gol derecha. Cada barra es un minuto de inercia — hacia arriba domina Tijuana, hacia abajo domina Tigres. Mientras corre el tiempo, el césped se enciende y se apaga bajo el cursor: brilla con el color del equipo dominante y con más intensidad en la banda por donde cargó su ataque en ese tiempo (Tijuana ataca hacia la derecha, así que su banda izquierda es la de arriba; la de Tigres es la de abajo).</p>
+
+    <div class="controls">
+      <button class="icon" id="play" aria-label="Reproducir o pausar">
+        <svg id="icoPlay" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg>
+        <svg id="icoPause" viewBox="0 0 16 16" style="display:none"><path d="M4 2h3v12H4zM9 2h3v12H9z"/></svg>
+      </button>
+      <button class="icon" id="restart" aria-label="Reiniciar">
+        <svg viewBox="0 0 16 16"><path d="M8 3V.8L4.5 3.9 8 7V4.6A4.4 4.4 0 1 1 3.6 9H2a6 6 0 1 0 6-6z"/></svg>
+      </button>
+      <input type="range" id="scrub" min="0" max="93" step="1" value="93" aria-label="Minuto del partido">
+      <span id="minlab">90'+8</span>
+      <select id="spd" aria-label="Velocidad de reproducción">
+        <option value="1">1x</option><option value="2" selected>2x</option><option value="4">4x</option>
+      </select>
+      <div class="seg" role="tablist" aria-label="Capa de la cancha">
+        <button id="mInercia" class="on" role="tab" aria-selected="true">Inercia</button>
+        <button id="mTiros" role="tab" aria-selected="false">Mapa de tiros</button>
+      </div>
+    </div>
+    <p class="hint">Barra espaciadora: reproducir · Flechas ← →: avanzar minuto · Clic en un hito o marcador: saltar a ese momento</p>
+
+    <div class="pitchcard">
+      <svg id="pitch" viewBox="0 0 1130 850" role="img" aria-label="Cancha de fútbol usada como línea de tiempo con la inercia minuto a minuto y los hitos del partido Tijuana 3-1 Tigres"></svg>
+      <div id="tip"></div>
+      <div class="leg">
+        <span><span class="sw" style="background:var(--tj)"></span>Dominio Tijuana</span>
+        <span><span class="sw" style="background:var(--tg)"></span>Dominio Tigres</span>
+        <span><span class="sw" style="border-radius:50%;background:#fff"></span>Gol</span>
+        <span><span class="sw" style="width:8px;height:12px;background:#D03B3B"></span>Expulsión</span>
+        <span><span class="sw" style="width:8px;height:12px;background:#EDA100"></span>Amarillas</span>
+        <span id="legGlow"><span class="sw" style="background:linear-gradient(90deg,transparent,rgba(226,68,68,.7),transparent)"></span>Césped iluminado = banda de ataque del dominante (% Opta por tiempo)</span>
+        <span id="legShots" style="display:none"><span class="sw" style="border-radius:50%;border:2px solid var(--muted);background:transparent"></span>Tiro (tamaño = xG) · relleno = gol</span>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="v" style="color:var(--tj)" id="kTJ">–</div><div class="l">del partido con inercia de Tijuana</div></div>
+      <div class="kpi"><div class="v" id="kEQ">–</div><div class="l">en equilibrio</div></div>
+      <div class="kpi"><div class="v" style="color:var(--tg)" id="kTG">–</div><div class="l">con inercia de Tigres</div></div>
+      <div class="kpi"><div class="v">8.5</div><div class="l">MVP: El Ghezouani, doblete desde la banca</div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2 class="sec">El relato · hitos del partido</h2>
+    <p class="sub">Los hitos se encienden conforme avanza la reproducción. Haz clic en cualquiera para saltar a ese minuto.</p>
+    <div id="hitos" style="margin-top:16px"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2 class="sec">El dato</h2>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card">
+        <h3>Carrera de xG acumulado</h3>
+        <svg id="xg" viewBox="0 0 1000 300" role="img" aria-label="Goles esperados acumulados: Tijuana termina en 2.12 y Tigres en 0.59" style="width:100%;height:auto"></svg>
+      </div>
+      <div class="card">
+        <h3>Estadísticas del partido</h3>
+        <div id="stats"></div>
+      </div>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card">
+        <h3>Zonas de ataque · % por banda</h3>
+        <div style="font-size:13px;color:var(--tj);font-weight:600;margin-bottom:4px">Tijuana</div>
+        <div id="zonesH"></div>
+        <div style="font-size:13px;color:var(--tg);font-weight:600;margin:14px 0 4px">Tigres</div>
+        <div id="zonesA"></div>
+        <p style="font-size:12.5px;color:var(--faint);margin-top:12px">En el primer tiempo Tijuana cargó el 67% de su ataque por la banda izquierda, el carril de Padilla y Árciga que fabricó el 1-0.</p>
+      </div>
+      <div class="card">
+        <h3>Claves del resultado</h3>
+        <div style="font-size:14px;color:var(--muted);line-height:1.7">
+          <p style="margin-bottom:10px"><b style="color:var(--ink)">Calidad sobre cantidad de posesión.</b> Con la pelota repartida casi por igual (51%–49%), Tijuana generó 2.12 xG contra 0.59: la brecha estuvo en dónde y cómo llegó.</p>
+          <p style="margin-bottom:10px"><b style="color:var(--ink)">La roja al 45+1 partió el juego.</b> Tigres jugó todo el segundo tiempo con diez y aun así empató; su pico de inercia (-100) llegó con el gol de Herrera al 56'.</p>
+          <p><b style="color:var(--ink)">El descuento fue una avalancha.</b> Tigres desperdició una gran ocasión triple de Brunetta al 90' y en la siguiente jugada llegó el penal: doblete de El Ghezouani en tres minutos.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Visualización: la cancha como línea de tiempo · Datos de inercia, xG y eventos: Opta vía <a href="https://www.fotmob.com/es-419/matches/tigres-vs-tijuana/6pql3wn" target="_blank" rel="noopener">FotMob</a> · Tijuana 3-1 Tigres, 17 de julio de 2026.
+  </div>
+</footer>
+
+<script>
+/* ============ datos ============ */
+const MOM=[[0,0],[1,0],[2,0],[3,0],[4,-16],[5,-14],[6,-14],[7,-5],[8,-19],[9,-16],[10,8],[11,14],[12,11],[13,-5],[14,0],[15,-24],[16,-35],[17,-52],[18,-27],[19,-22],[20,5],[21,-5],[22,5],[23,5],[24,41],[25,30],[26,16],[27,-8],[28,-3],[29,-16],[30,-11],[31,100],[32,100],[33,100],[34,-5],[35,-5],[36,-16],[37,-22],[38,-33],[39,-11],[40,8],[41,14],[42,-3],[43,-33],[44,-27],[45,-11],[45.5,-4],[46,14],[47,27],[48,38],[49,3],[50,-11],[51,-22],[52,5],[53,0],[54,0],[55,-11],[56,-100],[57,-100],[58,-100],[59,-14],[60,-8],[61,11],[62,16],[63,11],[64,-11],[65,-16],[66,-5],[67,-5],[68,-5],[69,-16],[70,0],[71,11],[72,22],[73,46],[74,35],[75,41],[76,76],[77,76],[78,73],[79,24],[80,35],[81,16],[82,5],[83,-11],[84,38],[85,100],[86,100],[87,100],[88,-5],[89,0],[90,-100],[90.5,-23],[90.75,0]];
+const N=MOM.length;
+const EVENTS=[
+ {m:31,score:[1,0]},
+ {m:45.5,red:true},
+ {m:56,score:[1,1]},
+ {m:90.5,score:[2,1]},
+ {m:90.75,score:[3,1]}
+];
+const HITOS=[
+ {m:0,t:"0'",k:"Arranque",cls:"neu",d:"Rueda el balón en el Caliente. Tigres toma la primera ola del partido."},
+ {m:17,t:"17'",k:"Cambio forzado",cls:"tjc",d:"Se lesiona Ignacio Rivero; entra Ángel Zapata. Tijuana reordena el medio."},
+ {m:31,t:"31' · Gol",k:"Tijuana 1-0",cls:"tjc",d:"Ramiro Árciga define tras asistencia de Yael Padilla por la izquierda. Pico de inercia +100."},
+ {m:45.5,t:"45'+1 · Roja",k:"Expulsión de Aguirre",cls:"red",d:"Roja directa a Rodrigo Aguirre. Tigres jugará todo el segundo tiempo con diez."},
+ {m:56,t:"56' · Gol",k:"Tigres 1-1",cls:"tgc",d:"Ozziel Herrera empata tras córner, asistencia de Joaquim. Pico de inercia -100 pese a la inferioridad."},
+ {m:65,t:"65'",k:"Triple cambio xolo",cls:"tjc",d:"Sebastián Abreu mueve el banquillo: entran El Ghezouani, Pérez y Vega."},
+ {m:69,t:"69'",k:"Trifulca",cls:"neu",d:"Cuatro amarillas en una sola jugada: Gorriarán, Porozo, Loroña y Preciado."},
+ {m:76,t:"71'–87'",k:"Asedio de Tijuana",cls:"tjc",d:"Dieciséis minutos de inercia sostenida y seis remates. Guzmán ve la amarilla al 84'."},
+ {m:90.5,t:"90'+5 · Gol",k:"Tijuana 2-1 (penal)",cls:"tjc",d:"Penal de Vigón (amarilla). El Ghezouani no falla desde los once pasos."},
+ {m:90.75,t:"90'+8 · Gol",k:"Tijuana 3-1",cls:"tjc",d:"El Ghezouani sella el doblete al contragolpe. MVP con 8.5, saliendo desde la banca."}
+];
+/* tiros: [min visual, minuto efectivo en la línea de tiempo, jugador, xG, resultado, x, y] (coordenadas Opta 105x68, ataque →) */
+const SH=[
+ [24,24,"Diego Abreu",0.040,"Atajado",90.9,28.3],[31,31,"Ramiro Árciga",0.334,"Gol",97.2,27.7],
+ [41,41,"Adonis Preciado",0.089,"Atajado",91.9,44.1],[41,41,"Yael Padilla",0.040,"Atajado",86.2,37.2],
+ [46,46,"Adonis Preciado",0.148,"Atajado",91.7,38.0],[64,64,"Alejandro Gómez",0.136,"Atajado",86.1,30.7],
+ [66,66,"Aldahir Pérez",0.016,"Fuera",72.1,30.2],[73,73,"Mourad El Ghezouani",0.083,"Fuera",92.1,25.4],
+ [74,74,"Iván Tona",0.020,"Fuera",75.2,37.7],[84,84,"Jackson Porozo",0.053,"Fuera",94.4,30.0],
+ [86,86,"Aldahir Pérez",0.196,"Fuera",94.0,30.0],[87,87,"Aldahir Pérez",0.017,"Fuera",92.8,32.1],
+ [90,90,"Alejandro Gómez",0.071,"Atajado",91.3,37.7],[95,90.5,"Mourad El Ghezouani",0.788,"Gol (penal)",94.0,34.0],
+ [98,90.75,"Mourad El Ghezouani",0.090,"Gol",75.1,33.0]
+];
+const SA=[
+ [13,13,"Ozziel Herrera",0.051,"Atajado",93.9,46.0],[16,16,"Jesús Garza",0.028,"Atajado",76.9,22.1],
+ [29,29,"Diego Lainez",0.022,"Atajado",86.0,19.2],[42,42,"Juan Brunetta",0.012,"Fuera",69.1,35.2],
+ [56,56,"Ozziel Herrera",0.229,"Gol",99.3,34.2],[91,90,"Juan Brunetta",0.086,"Fuera",101.0,41.3],
+ [92,90,"Juan Brunetta",0.151,"Atajado",97.9,34.2],[93,90,"Juan Brunetta",0.012,"Fuera",75.8,29.7]
+];
+const TJ=getComputedStyle(document.documentElement).getPropertyValue('--tj').trim();
+const TG=getComputedStyle(document.documentElement).getPropertyValue('--tg').trim();
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ============ geometría de la cancha ============ */
+const svg=document.getElementById('pitch');
+const NS='http://www.w3.org/2000/svg';
+const OX=40,OY=85,S=10;               /* origen y escala: 1 m = 10 px */
+const X=u=>OX+u*S, Y=v=>OY+v*S;       /* cancha 105 x 68 */
+const CY=Y(34), AMP=25.5*S;           /* amplitud máxima de la inercia */
+function el(n,a,parent){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(parent||svg).appendChild(e);return e}
+function fmt(m){return m===45.5?"45'+1":m===90.5?"90'+5":m===90.75?"90'+8":Math.round(m)+"'"}
+/* minuto → posición sobre el largo de la cancha (0..105): medio campo = descanso */
+function mx(m){ if(m<=45.5) return (m/45.5)*52.5; return 52.5+((m-46)/(90.75-46))*52.5; }
+function idxOf(m){let b=0,d=1e9;MOM.forEach((p,i)=>{const dd=Math.abs(p[0]-m);if(dd<d){d=dd;b=i}});return b}
+
+/* césped con franjas */
+for(let i=0;i<14;i++) el('rect',{x:X(i*7.5),y:Y(0),width:7.5*S,height:68*S,fill:i%2?'var(--grassB)':'var(--grassA)'});
+/* defs: resplandor de zonas de ataque */
+const defs=el('defs',{});
+[['gTJ',TJ],['gTG',TG]].forEach(([id,c])=>{
+  const g=el('linearGradient',{id,x1:0,y1:0,x2:1,y2:0},defs);
+  el('stop',{offset:'0',   'stop-color':c,'stop-opacity':0},g);
+  el('stop',{offset:'0.5', 'stop-color':c,'stop-opacity':1},g);
+  el('stop',{offset:'1',   'stop-color':c,'stop-opacity':0},g);
+});
+const cp=el('clipPath',{id:'clipPitch'},defs);
+el('rect',{x:X(0),y:Y(0),width:105*S,height:68*S},cp);
+/* líneas */
+const L={stroke:'var(--line)','stroke-width':2,fill:'none'};
+el('rect',{x:X(0),y:Y(0),width:105*S,height:68*S,...L});
+el('line',{x1:X(52.5),y1:Y(0),x2:X(52.5),y2:Y(68),...L});
+el('circle',{cx:X(52.5),cy:CY,r:9.15*S,...L});
+el('circle',{cx:X(52.5),cy:CY,r:3,fill:'var(--line)'});
+[[0,1],[105,-1]].forEach(([gx,dir])=>{
+  el('rect',{x:X(Math.min(gx,gx+dir*16.5)),y:Y(13.85),width:16.5*S,height:40.3*S,...L});
+  el('rect',{x:X(Math.min(gx,gx+dir*5.5)),y:Y(24.84),width:5.5*S,height:18.32*S,...L});
+  el('circle',{cx:X(gx+dir*11),cy:CY,r:3,fill:'var(--line)'});
+  const a=el('path',{d:'',...L});
+  const r=9.15*S,cx=X(gx+dir*11);
+  const dxv=Math.sqrt(Math.max(r*r-Math.pow(X(gx+dir*16.5)-cx,2),1));
+  const xe=X(gx+dir*16.5);
+  a.setAttribute('d',`M ${xe} ${CY-dxv} A ${r} ${r} 0 0 ${dir>0?1:0} ${xe} ${CY+dxv}`);
+});
+/* arcos de esquina */
+const cr=1*S;
+el('path',{d:`M ${X(0)} ${Y(1)} A ${cr} ${cr} 0 0 0 ${X(1)} ${Y(0)}`,...L});
+el('path',{d:`M ${X(104)} ${Y(0)} A ${cr} ${cr} 0 0 0 ${X(105)} ${Y(1)}`,...L});
+el('path',{d:`M ${X(105)} ${Y(67)} A ${cr} ${cr} 0 0 0 ${X(104)} ${Y(68)}`,...L});
+el('path',{d:`M ${X(1)} ${Y(68)} A ${cr} ${cr} 0 0 0 ${X(0)} ${Y(67)}`,...L});
+/* porterías */
+el('rect',{x:X(0)-16,y:Y(30.34),width:16,height:7.32*S,stroke:'var(--line)','stroke-width':2,fill:'rgba(214,232,220,.06)'});
+el('rect',{x:X(105),y:Y(30.34),width:16,height:7.32*S,stroke:'var(--line)','stroke-width':2,fill:'rgba(214,232,220,.06)'});
+/* etiquetas de tiempo sobre la cancha (capa apagable en modo tiros) */
+const lblStyle={'font-family':'Archivo','font-size':'15px','font-weight':'700',fill:'var(--faint)','text-anchor':'middle'};
+const gTime=el('g',{class:'layer',id:'layerTime'});
+[0,15,30,45,60,75,90].forEach(m=>{
+  const xx=X(mx(m));
+  el('text',{x:xx,y:Y(68)+34,...lblStyle},gTime).textContent=m+"'";
+  if(m>0&&m<90) el('line',{x1:xx,y1:Y(68),x2:xx,y2:Y(68)+10,stroke:'var(--line-soft)','stroke-width':2},gTime);
+});
+el('text',{x:X(52.5),y:Y(0)-52,...lblStyle,fill:'var(--muted)'},gTime).textContent='DESCANSO';
+el('text',{x:X(8),y:Y(0)-52,...lblStyle,'text-anchor':'start',fill:'rgba(226,68,68,.85)'},gTime).textContent='← DOMINIO TIJUANA (ARRIBA)';
+el('text',{x:X(97),y:Y(68)+62,...lblStyle,'text-anchor':'end',fill:'rgba(240,180,41,.85)'},gTime).textContent='DOMINIO TIGRES (ABAJO) →';
+
+/* ============ capa de inercia ============ */
+const gMom=el('g',{class:'layer',id:'layerMom'});
+/* resplandor de zonas de ataque: 3 bandas (alta, central, baja) que se encienden con la inercia */
+const gZones=el('g',{'clip-path':'url(#clipPitch)'},gMom);
+const LANE=68/3, GW=150;
+const laneRects=[],laneLbls=[];
+for(let i=0;i<3;i++){
+  const r=el('rect',{x:0,y:Y(i*LANE)+2,width:GW,height:LANE*S-4,rx:8,fill:'url(#gTJ)'},gZones);
+  r.style.fillOpacity=0; r.style.transition='fill-opacity .22s linear';
+  laneRects.push(r);
+  const t=el('text',{x:0,y:Y(i*LANE+LANE/2)+5,'font-family':'Archivo','font-size':'13px','font-weight':'700','text-anchor':'middle',fill:'#F6F3EA'},gZones);
+  t.style.opacity=0; t.style.transition='opacity .22s linear'; t.style.pointerEvents='none';
+  laneLbls.push(t);
+}
+/* zonas de ataque por tiempo [izquierda, centro, derecha] (Opta) */
+const ZH={fh:[67,24,9],sh:[37,31,32]}, ZA={fh:[40,27,33],sh:[29,25,46]};
+function laneMix(m,v){
+  if(v>0){const z=m<=45.5?ZH.fh:ZH.sh;return{team:'url(#gTJ)',lanes:[z[0],z[1],z[2]]}}   /* TJ ataca →: izq = banda alta */
+  const z=m<=45.5?ZA.fh:ZA.sh;return{team:'url(#gTG)',lanes:[z[2],z[1],z[0]]}            /* TG ataca ←: izq = banda baja */
+}
+function glow(m,v){
+  const on=Math.abs(v)>=6;
+  const mix=laneMix(m,v);
+  const cx=X(mx(m));
+  const lx=cx>X(92)?cx-58:cx+58;
+  laneRects.forEach((r,i)=>{
+    r.setAttribute('x',cx-GW/2);
+    if(on)r.setAttribute('fill',mix.team);
+    r.style.fillOpacity=on?(0.6*(mix.lanes[i]/100)*(Math.abs(v)/100)).toFixed(3):0;
+  });
+  laneLbls.forEach((t,i)=>{
+    t.setAttribute('x',lx);
+    if(on)t.textContent=mix.lanes[i]+'%';
+    t.style.opacity=on&&Math.abs(v)>=25?Math.min(0.25+Math.abs(v)/160,0.85).toFixed(2):0;
+  });
+}
+el('line',{x1:X(0),y1:CY,x2:X(105),y2:CY,stroke:'rgba(242,239,230,.22)','stroke-width':1.5,'stroke-dasharray':'2 5'},gMom);
+const bars=[];
+MOM.forEach((p,i)=>{
+  const u=mx(p[0]), v=p[1];
+  const h=Math.max(Math.abs(v)/100*AMP,2.5);
+  const w=4.6;
+  const y=v>0?CY-h:(v<0?CY:CY-1.25);
+  const r=el('rect',{x:X(u)-w/2,y:y,width:w,height:h,rx:2,fill:v>0?TJ:(v<0?TG:'rgba(242,239,230,.35)'),'data-i':i,opacity:.94},gMom);
+  bars.push(r);
+});
+/* cursor + balón que cabalga la ola */
+const cursor=el('line',{x1:0,y1:Y(-1),x2:0,y2:Y(69),stroke:'rgba(242,239,230,.55)','stroke-width':1.5,opacity:0},gMom);
+const ballG=el('g',{opacity:0},gMom);
+el('circle',{cx:0,cy:0,r:8.5,fill:'#F6F3EA',stroke:'#0A0F0C','stroke-width':2},ballG);
+el('path',{d:'M -3.4 -1.2 L 0 -3.8 L 3.4 -1.2 L 2.1 2.9 L -2.1 2.9 Z',fill:'#0A0F0C'},ballG);
+
+/* marcadores de hitos sobre la cancha (goles, roja, amarillas) */
+const MK=[
+ {m:31,side:1,type:'goal',team:TJ,tip:"31' · Gol de Árciga (asist. Padilla) · 1-0"},
+ {m:45.5,side:-1,type:'red',ox:16,tip:"45'+1 · Roja directa a Rodrigo Aguirre"},
+ {m:56,side:-1,type:'goal',team:TG,tip:"56' · Gol de Herrera (asist. Joaquim) · 1-1"},
+ {m:69,side:-1,type:'yellow',n:4,tip:"69' · Cuatro amarillas: Gorriarán, Porozo, Loroña y Preciado"},
+ {m:84,side:-1,type:'yellow',n:1,tip:"84' · Amarilla a Nahuel Guzmán"},
+ {m:90.5,side:1,type:'goal',team:TJ,ox:-14,tip:"90'+5 · Gol de penal de El Ghezouani · 2-1"},
+ {m:90.75,side:1,type:'goal',team:TJ,ox:12,tip:"90'+8 · Gol de El Ghezouani · 3-1"}
+];
+MK.forEach(k=>{
+  const x=X(mx(k.m))+(k.ox||0);
+  const xTrue=X(mx(k.m));
+  const yy=k.side>0?Y(0)-26:Y(68)+26;
+  const g=el('g',{class:'mk',style:'cursor:pointer','data-m':k.m},gMom);
+  el('line',{x1:xTrue,y1:k.side>0?Y(0):Y(68),x2:x,y2:yy+(k.side>0?10:-10),stroke:'rgba(242,239,230,.3)','stroke-width':1.5},g);
+  if(k.type==='goal'){
+    el('circle',{cx:x,cy:yy,r:9,fill:'none',stroke:k.team,'stroke-width':2,class:reduced?'':'pulse'},g);
+    el('circle',{cx:x,cy:yy,r:9,fill:k.team},g);
+    el('circle',{cx:x,cy:yy,r:3.4,fill:'#F6F3EA'},g);
+  }else if(k.type==='red'){
+    el('rect',{x:x-5,y:yy-8,width:10,height:15,rx:2,fill:'#D03B3B',transform:`rotate(8 ${x} ${yy})`},g);
+  }else{
+    el('rect',{x:x-4.5,y:yy-7,width:9,height:13.5,rx:2,fill:'#EDA100',transform:`rotate(8 ${x} ${yy})`},g);
+    if(k.n>1) el('text',{x:x+12,y:yy+5,'font-family':'Archivo','font-size':'13px','font-weight':'700',fill:'var(--muted)'},g).textContent='×'+k.n;
+  }
+  const t=el('title',{},g); t.textContent=k.tip;
+  g.addEventListener('click',()=>{stop();setIdx(idxOf(k.m));});
+});
+
+/* ============ capa de tiros ============ */
+const gShots=el('g',{class:'layer off',id:'layerShots'});
+el('text',{x:X(78),y:Y(0)-26,...lblStyle,fill:'rgba(226,68,68,.85)'},gShots).textContent='TIJUANA ATACA →';
+el('text',{x:X(27),y:Y(0)-26,...lblStyle,fill:'rgba(240,180,41,.85)'},gShots).textContent='← ATACA TIGRES';
+const shotEls=[];
+function drawShots(arr,team,mirror){
+  arr.forEach(s=>{
+    const [mv,me,pl,xg,res,sx,sy]=s;
+    const px=mirror?105-sx:sx, py=mirror?68-sy:sy;
+    const r=5+Math.sqrt(xg)*17;
+    const isGoal=res.startsWith('Gol');
+    const c=el('circle',{cx:X(px),cy:Y(py),r:r,
+      fill:isGoal?team:'rgba(0,0,0,0)','fill-opacity':isGoal?.95:0,
+      stroke:team,'stroke-width':isGoal?0:2.2,'stroke-opacity':.9,
+      'data-me':me,style:'cursor:crosshair'},gShots);
+    if(isGoal) el('circle',{cx:X(px),cy:Y(py),r:3,fill:'#F6F3EA','pointer-events':'none','data-me':me,class:'shotdot'},gShots);
+    c.__tip=`<b>${fmt(mv)}</b> · ${pl} · xG ${xg.toFixed(2)} · ${res}`;
+    shotEls.push(c);
+  });
+}
+drawShots(SH,TJ,false);
+drawShots(SA,TG,true);
+
+/* ============ tooltip ============ */
+const tip=document.getElementById('tip'), pc=document.querySelector('.pitchcard');
+function showTip(html,ev){
+  tip.innerHTML=html;tip.style.display='block';
+  const r=pc.getBoundingClientRect();
+  let l=ev.clientX-r.left+14, t=ev.clientY-r.top-34;
+  if(l>r.width-230)l-=250; tip.style.left=l+'px';tip.style.top=t+'px';
+}
+svg.addEventListener('mousemove',ev=>{
+  const target=ev.target;
+  if(target.__tip){showTip(target.__tip,ev);return}
+  if(mode==='mom'){
+    const r=svg.getBoundingClientRect();
+    const uxp=(ev.clientX-r.left)/r.width*1130, uyp=(ev.clientY-r.top)/r.height*850;
+    if(uxp<X(0)||uxp>X(105)||uyp<Y(0)||uyp>Y(68)){tip.style.display='none';return}
+    let best=0,d=1e9;
+    MOM.forEach((p,i)=>{const dd=Math.abs(X(mx(p[0]))-uxp);if(dd<d){d=dd;best=i}});
+    const v=MOM[best][1];
+    const who=v>10?'domina Tijuana':(v<-10?'domina Tigres':'equilibrado');
+    showTip(`<b>${fmt(MOM[best][0])}</b> · ${who} (${Math.abs(v)})`,ev);
+  } else tip.style.display='none';
+});
+svg.addEventListener('mouseleave',()=>tip.style.display='none');
+
+/* ============ hitos ============ */
+const hbox=document.getElementById('hitos');
+HITOS.forEach(h=>{
+  const d=document.createElement('div');
+  d.className='hito '+h.cls; d.dataset.m=h.m;
+  d.innerHTML=`<div class="t">${h.t}</div><div class="k">${h.k}</div><div class="d">${h.d}</div>`;
+  d.addEventListener('click',()=>{stop();setIdx(idxOf(h.m));d.scrollIntoView({behavior:reduced?'auto':'smooth',inline:'center',block:'nearest'})});
+  hbox.appendChild(d);
+});
+
+/* ============ motor de reproducción ============ */
+const scoreEl=document.getElementById('score'),clockEl=document.getElementById('clock'),feedEl=document.getElementById('feed');
+const lab=document.getElementById('minlab'),scrub=document.getElementById('scrub');
+let idx=N-1,playing=false,timer=null,mode='mom';
+function setIdx(i){
+  idx=Math.max(0,Math.min(N-1,i));
+  const m=MOM[idx][0], v=MOM[idx][1];
+  bars.forEach((b,j)=>b.setAttribute('opacity',j<=idx?0.94:0.10));
+  shotEls.forEach(s=>{
+    const on=+s.getAttribute('data-me')<=m+0.001;
+    s.setAttribute('opacity',on?1:0.08);
+  });
+  document.querySelectorAll('.shotdot').forEach(s=>s.setAttribute('opacity',+s.getAttribute('data-me')<=m+0.001?1:0));
+  const cx=X(mx(m));
+  cursor.setAttribute('x1',cx);cursor.setAttribute('x2',cx);
+  cursor.setAttribute('opacity',idx<N-1?0.9:0);
+  glow(m,idx<N-1||playing?v:0);
+  const tipY=v>0?CY-Math.abs(v)/100*AMP-16:(v<0?CY+Math.abs(v)/100*AMP+16:CY-16);
+  ballG.setAttribute('transform',`translate(${cx},${tipY})`);
+  ballG.setAttribute('opacity',idx<N-1||playing?1:0);
+  lab.textContent=fmt(m); scrub.value=idx;
+  let sc=[0,0],red=false;
+  EVENTS.forEach(e=>{if(e.m<=m+0.001){if(e.score)sc=e.score;if(e.red)red=true}});
+  scoreEl.textContent=sc[0]+' - '+sc[1];
+  const fin=idx>=N-1;
+  clockEl.textContent=(fin?'Final':'Minuto '+fmt(m))+(red?' · Tigres con 10':'');
+  clockEl.classList.toggle('live',!fin);
+  let last=null;
+  HITOS.forEach(h=>{if(h.m<=m+0.001)last=h});
+  document.querySelectorAll('.hito').forEach(hd=>{
+    const hm=+hd.dataset.m;
+    hd.classList.toggle('passed',hm<=m+0.001);
+    hd.classList.toggle('active',last&&hm===last.m);
+  });
+  if(last){feedEl.textContent=last.t+' — '+last.k+': '+last.d;feedEl.classList.add('hot')}
+  else{feedEl.textContent='Arranca el partido en el Estadio Caliente';feedEl.classList.remove('hot')}
+  if(fin&&!playing){feedEl.textContent='Final: Tijuana 3-1 Tigres · Doblete de El Ghezouani en el descuento';}
+  if(playing&&last){
+    const card=document.querySelector('.hito.active');
+    if(card)card.scrollIntoView({behavior:reduced?'auto':'smooth',inline:'center',block:'nearest'});
+  }
+}
+const btn=document.getElementById('play'),icoP=document.getElementById('icoPlay'),icoPa=document.getElementById('icoPause');
+function stop(){playing=false;clearInterval(timer);icoP.style.display='';icoPa.style.display='none'}
+function playToggle(){
+  if(playing){stop();setIdx(idx);return}
+  if(idx>=N-1)setIdx(0);
+  playing=true;icoP.style.display='none';icoPa.style.display='';
+  const spd=+document.getElementById('spd').value;
+  timer=setInterval(()=>{if(idx>=N-1){stop();setIdx(idx);return}setIdx(idx+1)},260/spd);
+}
+btn.addEventListener('click',playToggle);
+document.getElementById('restart').addEventListener('click',()=>{stop();setIdx(0)});
+document.getElementById('spd').addEventListener('change',()=>{if(playing){stop();playToggle()}});
+scrub.addEventListener('input',()=>{stop();setIdx(+scrub.value)});
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+  if(e.code==='Space'){e.preventDefault();playToggle()}
+  if(e.code==='ArrowRight'){stop();setIdx(idx+1)}
+  if(e.code==='ArrowLeft'){stop();setIdx(idx-1)}
+});
+
+/* modo */
+const bI=document.getElementById('mInercia'),bT=document.getElementById('mTiros');
+function setMode(m){
+  mode=m;
+  document.getElementById('layerMom').classList.toggle('off',m!=='mom');
+  document.getElementById('layerTime').classList.toggle('off',m!=='mom');
+  document.getElementById('layerShots').classList.toggle('off',m!=='shots');
+  bI.classList.toggle('on',m==='mom');bT.classList.toggle('on',m==='shots');
+  bI.setAttribute('aria-selected',m==='mom');bT.setAttribute('aria-selected',m==='shots');
+  document.getElementById('legShots').style.display=m==='shots'?'inline-flex':'none';
+  document.getElementById('legGlow').style.display=m==='mom'?'inline-flex':'none';
+}
+bI.addEventListener('click',()=>setMode('mom'));
+bT.addEventListener('click',()=>setMode('shots'));
+
+/* KPIs de dominio */
+let a=0,b=0,z=0;MOM.forEach(p=>{if(p[1]>0)a++;else if(p[1]<0)b++;else z++});
+kTJ.textContent=Math.round(a/N*100)+'%';
+kEQ.textContent=Math.round(z/N*100)+'%';
+kTG.textContent=Math.round(b/N*100)+'%';
+
+/* ============ carrera de xG (SVG propio) ============ */
+(function(){
+  const s=document.getElementById('xg');
+  const W=1000,H=300,pl=46,pr=64,pt=18,pb=36;
+  const xmax=98,ymax=2.4;
+  const px=v=>pl+(v/xmax)*(W-pl-pr), py=v=>H-pb-(v/ymax)*(H-pt-pb);
+  function e2(n,a){const x=document.createElementNS(NS,n);for(const k in a)x.setAttribute(k,a[k]);s.appendChild(x);return x}
+  for(let g=0;g<=2.4001;g+=0.6){
+    e2('line',{x1:pl,x2:W-pr,y1:py(g),y2:py(g),stroke:'rgba(242,239,230,.08)','stroke-width':1});
+    const t=e2('text',{x:pl-8,y:py(g)+4,'text-anchor':'end','font-size':'12px',fill:'var(--faint)','font-family':'Instrument Sans'});t.textContent=g.toFixed(1);
+  }
+  [0,15,30,45,60,75,90].forEach(m=>{
+    const t=e2('text',{x:px(m),y:H-12,'text-anchor':'middle','font-size':'12px',fill:'var(--faint)','font-family':'Instrument Sans'});t.textContent=m+"'";
+  });
+  e2('line',{x1:px(45.5),x2:px(45.5),y1:pt,y2:H-pb,stroke:'rgba(242,239,230,.12)','stroke-dasharray':'3 4'});
+  function stepPath(arr){
+    let sum=0,d=`M ${px(0)} ${py(0)}`,lx=0;
+    arr.forEach(p=>{const x=px(p[0]);d+=` L ${x} ${py(sum)}`;sum+=p[3];d+=` L ${x} ${py(sum)}`;lx=p[0]});
+    d+=` L ${px(xmax)} ${py(sum)}`;return {d,sum};
+  }
+  const hp=stepPath(SH),ap=stepPath(SA);
+  e2('path',{d:ap.d,stroke:TG,'stroke-width':3,fill:'none','stroke-dasharray':'8 5','stroke-linejoin':'round'});
+  e2('path',{d:hp.d,stroke:TJ,'stroke-width':3,fill:'none','stroke-linejoin':'round'});
+  let sum=0;SH.forEach(p=>{sum+=p[3];if(p[4].startsWith('Gol')){e2('circle',{cx:px(p[0]),cy:py(sum),r:6,fill:TJ,stroke:'#0A0F0C','stroke-width':2.5});}});
+  sum=0;SA.forEach(p=>{sum+=p[3];if(p[4].startsWith('Gol')){e2('rect',{x:px(p[0])-5,y:py(sum)-5,width:10,height:10,fill:TG,stroke:'#0A0F0C','stroke-width':2.5});}});
+  const t1=e2('text',{x:W-pr+10,y:py(hp.sum)+5,'font-family':'Archivo','font-weight':'800','font-size':'17px',fill:TJ});t1.textContent=hp.sum.toFixed(2);
+  const t2=e2('text',{x:W-pr+10,y:py(ap.sum)+5,'font-family':'Archivo','font-weight':'800','font-size':'17px',fill:TG});t2.textContent=ap.sum.toFixed(2);
+})();
+
+/* ============ estadísticas ============ */
+const ROWS=[
+ ['Posesión',51,49,'%'],['Goles esperados (xG)',2.12,0.59,''],['Tiros totales',15,8,''],
+ ['Tiros a puerta',7,4,''],['Grandes ocasiones',2,3,''],['Grandes ocasiones falladas',0,2,''],
+ ['Toques en área rival',19,16,''],['Tiros de esquina',1,4,''],['Pases precisos',328,308,''],
+ ['Duelos ganados',51,38,''],['Regates exitosos',13,6,''],['Faltas cometidas',11,17,''],
+ ['Tarjetas (amarillas / rojas)','2 / 0','4 / 1','']
+];
+const cont=document.getElementById('stats');
+ROWS.forEach(r=>{
+  const num=typeof r[1]==='number';
+  const l=num?r[1]:0,rt=num?r[2]:0,tot=(l+rt)||1;
+  const d=document.createElement('div');d.className='statrow';
+  d.innerHTML=`<div class="lbls"><span style="color:${num&&l>rt?'var(--ink)':'var(--muted)'};font-weight:${num&&l>rt?600:400}">${r[1]}${r[3]}</span><span class="n">${r[0]}</span><span style="color:${num&&rt>l?'var(--ink)':'var(--muted)'};font-weight:${num&&rt>l?600:400}">${r[2]}${r[3]}</span></div>`+
+   (num?`<div class="track"><i style="flex:${(l/tot).toFixed(3)};background:var(--tj)"></i><i style="flex:${(rt/tot).toFixed(3)};background:var(--tg);opacity:.9"></i></div>`:'');
+  cont.appendChild(d);
+});
+/* zonas de ataque */
+function zones(id,dat,col){
+  const box=document.getElementById(id);
+  [['Izquierda',dat[0]],['Centro',dat[1]],['Derecha',dat[2]]].forEach(([n,v])=>{
+    const z=document.createElement('div');z.className='zone';
+    z.innerHTML=`<span class="zl">${n}</span><span class="zb"><i style="width:${v}%;background:${col};opacity:.85"></i></span><span class="zv">${v}%</span>`;
+    box.appendChild(z);
+  });
+}
+zones('zonesH',[47,29,24],TJ);
+zones('zonesA',[35,27,38],TG);
+
+setIdx(N-1);
+</script>
+</body>
+</html>
