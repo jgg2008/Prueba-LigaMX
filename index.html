@@ -60,6 +60,17 @@ select{font-family:'Instrument Sans';font-size:14px;color:var(--ink);background:
 /* ---------- pitch ---------- */
 .pitchcard{background:var(--panel2);border:1px solid var(--border);border-radius:var(--radius);padding:10px;position:relative}
 .pitchscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:8px;scrollbar-width:thin}
+.pitchinner{position:relative}
+#bubbles{position:absolute;inset:0;pointer-events:none;z-index:6}
+.bubble{position:absolute;max-width:250px;background:rgba(8,13,10,.9);border:1px solid rgba(242,239,230,.16);border-left-width:3px;border-left-style:solid;border-radius:10px;padding:9px 12px;backdrop-filter:blur(3px);opacity:0;transition:opacity .35s linear;box-shadow:0 8px 26px rgba(0,0,0,.5)}
+.bubble .bt{font-family:'Archivo';font-weight:800;font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
+.bubble .bk{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;margin:1px 0 3px}
+.bubble .bd{font-size:12px;color:var(--muted);line-height:1.4}
+.bubble.tjc{border-left-color:var(--tj)} .bubble.tjc .bk{color:var(--tj)}
+.bubble.tgc{border-left-color:var(--tg)} .bubble.tgc .bk{color:var(--tg)}
+.bubble.red{border-left-color:#D03B3B} .bubble.red .bk{color:#E36B6B}
+.bubble.neu{border-left-color:var(--faint)} .bubble.neu .bk{color:var(--muted)}
+@media(max-width:700px){.bubble{max-width:212px}}
 #pitch{display:block;width:100%;height:auto}
 .swipehint{display:none;font-size:12px;color:var(--faint);padding:6px 10px 0}
 @media(max-width:700px){
@@ -69,13 +80,13 @@ select{font-family:'Instrument Sans';font-size:14px;color:var(--ink);background:
 }
 @media(max-width:640px){
   header{padding:22px 0 16px}
+  #feed{height:42px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px}
   .controls #scrub{order:8;flex-basis:calc(100% - 70px);min-width:0}
   .controls #minlab{order:9}
   .seg{margin-left:auto}
   #clock{min-width:0;padding:4px 10px;font-size:11px}
   .wrap{padding:0 14px}
   section{padding:26px 0 6px}
-  #hitos{grid-auto-columns:220px}
 }
 .leg{display:flex;flex-wrap:wrap;gap:18px;padding:12px 10px 6px;font-size:12.5px;color:var(--muted)}
 .leg span{display:inline-flex;align-items:center;gap:6px}
@@ -88,18 +99,6 @@ select{font-family:'Instrument Sans';font-size:14px;color:var(--ink);background:
 .pulse{animation:pulse 2.2s ease-out infinite}
 @media (prefers-reduced-motion:reduce){.pulse{animation:none;opacity:0}}
 
-/* ---------- hitos ---------- */
-#hitos{display:grid;grid-auto-flow:column;grid-auto-columns:250px;gap:12px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x proximity}
-.hito{scroll-snap-align:start;background:var(--panel);border:1px solid var(--border);border-left:3px solid var(--faint);border-radius:12px;padding:14px 16px;cursor:pointer;transition:border-color .2s,background .2s,opacity .2s;opacity:.55}
-.hito .t{font-family:'Archivo';font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
-.hito .k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;margin:2px 0 6px}
-.hito .d{font-size:13px;color:var(--muted);line-height:1.45}
-.hito.passed{opacity:1}
-.hito.active{opacity:1;background:#16211A;border-color:rgba(242,239,230,.25)}
-.hito.tjc{border-left-color:var(--tj)} .hito.tjc .k{color:var(--tj)}
-.hito.tgc{border-left-color:var(--tg)} .hito.tgc .k{color:var(--tg)}
-.hito.neu{border-left-color:var(--faint)} .hito.neu .k{color:var(--muted)}
-.hito.red{border-left-color:#D03B3B} .hito.red .k{color:#E36B6B}
 
 /* ---------- data grid ---------- */
 section{padding:34px 0 8px}
@@ -118,11 +117,6 @@ section{padding:34px 0 8px}
 .statrow .lbls .n{color:var(--muted);font-size:12.5px}
 .track{display:flex;gap:3px;height:5px;margin-top:5px}
 .track i{border-radius:3px;display:block}
-.zone{display:flex;align-items:center;gap:10px;font-size:13px;margin:7px 0}
-.zone .zl{width:70px;color:var(--muted);font-size:12.5px}
-.zone .zb{flex:1;height:16px;border-radius:4px;background:rgba(242,239,230,.05);overflow:hidden;display:flex}
-.zone .zb i{display:block;height:100%}
-.zone .zv{width:74px;font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--muted)}
 footer{padding:36px 0 46px;color:var(--faint);font-size:12.5px;border-top:1px solid var(--border);margin-top:36px}
 footer a{color:var(--muted)}
 </style>
@@ -173,10 +167,10 @@ footer a{color:var(--muted)}
         <button id="mTiros" role="tab" aria-selected="false">Mapa de tiros</button>
       </div>
     </div>
-    <p class="hint"><span class="kb">Barra espaciadora: reproducir · Flechas ← →: avanzar minuto · </span>Clic en un hito o marcador: saltar a ese momento</p>
+    <p class="hint"><span class="kb">Barra espaciadora: reproducir · Flechas ← →: avanzar minuto · </span>Clic en un gol, tarjeta o barra sobre la cancha: saltar a ese momento</p>
 
     <div class="pitchcard">
-      <div class="pitchscroll"><svg id="pitch" viewBox="0 0 1130 850" role="img" aria-label="Cancha de fútbol usada como línea de tiempo con la inercia minuto a minuto y los hitos del partido Tijuana 3-1 Tigres"></svg></div>
+      <div class="pitchscroll"><div class="pitchinner"><svg id="pitch" viewBox="0 0 1130 850" role="img" aria-label="Cancha de fútbol usada como línea de tiempo con la inercia minuto a minuto y los hitos del partido Tijuana 3-1 Tigres"></svg><div id="bubbles" aria-hidden="true"></div></div></div>
       <div class="swipehint">Desliza lateralmente para recorrer la cancha · toca una barra o un tiro para ver el detalle</div>
       <div id="tip"></div>
       <div class="leg">
@@ -201,33 +195,11 @@ footer a{color:var(--muted)}
 
 <section>
   <div class="wrap">
-    <h2 class="sec">El relato · hitos del partido</h2>
-    <p class="sub">Los hitos se encienden conforme avanza la reproducción. Haz clic en cualquiera para saltar a ese minuto.</p>
-    <div id="hitos" style="margin-top:16px"></div>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
     <h2 class="sec">El dato</h2>
     <div class="grid g2" style="margin-top:16px">
       <div class="card">
-        <h3>Carrera de xG acumulado</h3>
-        <svg id="xg" viewBox="0 0 1000 300" role="img" aria-label="Goles esperados acumulados: Tijuana termina en 2.12 y Tigres en 0.59" style="width:100%;height:auto"></svg>
-      </div>
-      <div class="card">
         <h3>Estadísticas del partido</h3>
         <div id="stats"></div>
-      </div>
-    </div>
-    <div class="grid g2" style="margin-top:16px">
-      <div class="card">
-        <h3>Zonas de ataque · % por banda</h3>
-        <div style="font-size:13px;color:var(--tj);font-weight:600;margin-bottom:4px">Tijuana</div>
-        <div id="zonesH"></div>
-        <div style="font-size:13px;color:var(--tg);font-weight:600;margin:14px 0 4px">Tigres</div>
-        <div id="zonesA"></div>
-        <p style="font-size:12.5px;color:var(--faint);margin-top:12px">En el primer tiempo Tijuana cargó el 67% de su ataque por la banda izquierda, el carril de Padilla y Árciga que fabricó el 1-0.</p>
       </div>
       <div class="card">
         <h3>Claves del resultado</h3>
@@ -259,16 +231,16 @@ const EVENTS=[
  {m:90.75,score:[3,1]}
 ];
 const HITOS=[
- {m:0,t:"0'",k:"Arranque",cls:"neu",d:"Rueda el balón en el Caliente. Tigres toma la primera ola del partido."},
- {m:17,t:"17'",k:"Cambio forzado",cls:"tjc",d:"Se lesiona Ignacio Rivero; entra Ángel Zapata. Tijuana reordena el medio."},
- {m:31,t:"31' · Gol",k:"Tijuana 1-0",cls:"tjc",d:"Ramiro Árciga define tras asistencia de Yael Padilla por la izquierda. Pico de inercia +100."},
- {m:45.5,t:"45'+1 · Roja",k:"Expulsión de Aguirre",cls:"red",d:"Roja directa a Rodrigo Aguirre. Tigres jugará todo el segundo tiempo con diez."},
- {m:56,t:"56' · Gol",k:"Tigres 1-1",cls:"tgc",d:"Ozziel Herrera empata tras córner, asistencia de Joaquim. Pico de inercia -100 pese a la inferioridad."},
- {m:65,t:"65'",k:"Triple cambio xolo",cls:"tjc",d:"Sebastián Abreu mueve el banquillo: entran El Ghezouani, Pérez y Vega."},
- {m:69,t:"69'",k:"Trifulca",cls:"neu",d:"Cuatro amarillas en una sola jugada: Gorriarán, Porozo, Loroña y Preciado."},
- {m:76,t:"71'–87'",k:"Asedio de Tijuana",cls:"tjc",d:"Dieciséis minutos de inercia sostenida y seis remates. Guzmán ve la amarilla al 84'."},
- {m:90.5,t:"90'+5 · Gol",k:"Tijuana 2-1 (penal)",cls:"tjc",d:"Penal de Vigón (amarilla). El Ghezouani no falla desde los once pasos."},
- {m:90.75,t:"90'+8 · Gol",k:"Tijuana 3-1",cls:"tjc",d:"El Ghezouani sella el doblete al contragolpe. MVP con 8.5, saliendo desde la banca."}
+ {m:0,by:18,t:"0'",k:"Arranque",cls:"neu",d:"Rueda el balón en el Caliente. Tigres toma la primera ola del partido."},
+ {m:17,by:72,t:"17'",k:"Cambio forzado",cls:"tjc",d:"Se lesiona Ignacio Rivero; entra Ángel Zapata. Tijuana reordena el medio."},
+ {m:31,by:16,t:"31' · Gol",k:"Tijuana 1-0",cls:"tjc",d:"Ramiro Árciga define tras asistencia de Yael Padilla por la izquierda. Pico de inercia +100."},
+ {m:45.5,by:76,t:"45'+1 · Roja",k:"Expulsión de Aguirre",cls:"red",d:"Roja directa a Rodrigo Aguirre. Tigres jugará todo el segundo tiempo con diez."},
+ {m:56,by:70,t:"56' · Gol",k:"Tigres 1-1",cls:"tgc",d:"Ozziel Herrera empata tras córner, asistencia de Joaquim. Pico de inercia -100 pese a la inferioridad."},
+ {m:65,by:20,t:"65'",k:"Triple cambio xolo",cls:"tjc",d:"Sebastián Abreu mueve el banquillo: entran El Ghezouani, Pérez y Vega."},
+ {m:69,by:74,t:"69'",k:"Trifulca",cls:"neu",d:"Cuatro amarillas en una sola jugada: Gorriarán, Porozo, Loroña y Preciado."},
+ {m:76,by:24,t:"71'–87'",k:"Asedio de Tijuana",cls:"tjc",d:"Dieciséis minutos de inercia sostenida y seis remates. Guzmán ve la amarilla al 84'."},
+ {m:90.5,by:14,t:"90'+5 · Gol",k:"Tijuana 2-1 (penal)",cls:"tjc",d:"Penal de Vigón (amarilla). El Ghezouani no falla desde los once pasos."},
+ {m:90.75,by:52,t:"90'+8 · Gol",k:"Tijuana 3-1",cls:"tjc",d:"El Ghezouani sella el doblete al contragolpe. MVP con 8.5, saliendo desde la banca."}
 ];
 /* tiros: [min visual, minuto efectivo en la línea de tiempo, jugador, xG, resultado, x, y] (coordenadas Opta 105x68, ataque →) */
 const SH=[
@@ -377,11 +349,11 @@ function glow(m,v){
   const mix=laneMix(m,v);
   const cx=X(mx(m));
   const lx=cx>X(92)?cx-70:cx+70;
-  const pow=Math.pow(Math.abs(v)/100,0.7);
+  const pow=Math.pow(Math.abs(v)/100,0.6);
   laneRects.forEach((r,i)=>{
     r.setAttribute('x',cx-GW/2);
     if(on)r.setAttribute('fill',mix.team);
-    r.style.fillOpacity=on?(0.95*(mix.lanes[i]/100)*pow).toFixed(3):0;
+    r.style.fillOpacity=on?Math.min(1.25*(mix.lanes[i]/100)*pow,0.92).toFixed(3):0;
   });
   laneLbls.forEach((t,i)=>{
     t.setAttribute('x',lx);
@@ -494,20 +466,39 @@ svg.addEventListener('pointerdown',ev=>{
 svg.addEventListener('pointerleave',ev=>{if(ev.pointerType==='mouse')hideTip()});
 ps.addEventListener('scroll',hideTip,{passive:true});
 
-/* ============ hitos ============ */
-const hbox=document.getElementById('hitos');
-HITOS.forEach(h=>{
+/* ============ relato del partido (alimenta marcador y burbujas) ============ */
+/* ============ burbujas narrativas sobre la cancha ============ */
+const bb=document.getElementById('bubbles');
+const bubbleMap={};
+const BUB_FULL=8, BUB_END=14;  /* minutos de partido: visible plena hasta 8', se desvanece hasta 14' */
+function makeBubble(h){
   const d=document.createElement('div');
-  d.className='hito '+h.cls; d.dataset.m=h.m;
-  d.innerHTML=`<div class="t">${h.t}</div><div class="k">${h.k}</div><div class="d">${h.d}</div>`;
-  d.addEventListener('click',()=>{stop();setIdx(idxOf(h.m));d.scrollIntoView({behavior:reduced?'auto':'smooth',inline:'center',block:'nearest'})});
-  hbox.appendChild(d);
-});
+  d.className='bubble '+h.cls;
+  const lp=(X(mx(h.m))/1130*100);
+  d.style.left=lp+'%';
+  d.style.top=h.by+'%';
+  d.style.transform=h.m<10?'translate(6px,-50%)':(h.m>76?'translate(calc(-100% - 6px),-50%)':'translate(-50%,-50%)');
+  d.innerHTML=`<div class="bt">${h.t}</div><div class="bk">${h.k}</div><div class="bd">${h.d}</div>`;
+  bb.appendChild(d);
+  return d;
+}
+function updateBubbles(m){
+  HITOS.forEach((h,hi)=>{
+    const age=m-h.m;
+    const show=age>=-0.001&&age<=BUB_END;
+    let e=bubbleMap[hi];
+    if(show){
+      if(!e){e=makeBubble(h);bubbleMap[hi]=e;requestAnimationFrame(()=>requestAnimationFrame(()=>{e.style.opacity=1}))}
+      if(age>BUB_FULL)e.style.opacity=Math.max(0,1-(age-BUB_FULL)/(BUB_END-BUB_FULL)).toFixed(2);
+      else e.style.opacity=1;
+    }else if(e){e.remove();delete bubbleMap[hi]}
+  });
+}
 
 /* ============ motor de reproducción ============ */
 const scoreEl=document.getElementById('score'),clockEl=document.getElementById('clock'),feedEl=document.getElementById('feed');
 const lab=document.getElementById('minlab'),scrub=document.getElementById('scrub');
-let idx=N-1,playing=false,timer=null,mode='mom',booted=false;
+let idx=N-1,playing=false,timer=null,endTimer=null,mode='mom',booted=false;
 function setIdx(i){
   idx=Math.max(0,Math.min(N-1,i));
   const m=MOM[idx][0], v=MOM[idx][1];
@@ -538,27 +529,27 @@ function setIdx(i){
   clockEl.classList.toggle('live',!fin);
   let last=null;
   HITOS.forEach(h=>{if(h.m<=m+0.001)last=h});
-  document.querySelectorAll('.hito').forEach(hd=>{
-    const hm=+hd.dataset.m;
-    hd.classList.toggle('passed',hm<=m+0.001);
-    hd.classList.toggle('active',last&&hm===last.m);
-  });
   if(last){feedEl.textContent=last.t+' — '+last.k+': '+last.d;feedEl.classList.add('hot')}
   else{feedEl.textContent='Arranca el partido en el Estadio Caliente';feedEl.classList.remove('hot')}
   if(fin&&!playing){feedEl.textContent='Final: Tijuana 3-1 Tigres · Doblete de El Ghezouani en el descuento';}
-  if(playing&&last){
-    const card=document.querySelector('.hito.active');
-    if(card)card.scrollIntoView({behavior:reduced?'auto':'smooth',inline:'center',block:'nearest'});
-  }
+  updateBubbles(m);
 }
 const btn=document.getElementById('play'),icoP=document.getElementById('icoPlay'),icoPa=document.getElementById('icoPause');
-function stop(){playing=false;clearInterval(timer);icoP.style.display='';icoPa.style.display='none'}
+function stop(){playing=false;clearInterval(timer);clearTimeout(endTimer);icoP.style.display='';icoPa.style.display='none'}
 function playToggle(){
+  clearTimeout(endTimer);
   if(playing){stop();setIdx(idx);return}
   if(idx>=N-1)setIdx(0);
   playing=true;icoP.style.display='none';icoPa.style.display='';
   const spd=+document.getElementById('spd').value;
-  timer=setInterval(()=>{if(idx>=N-1){stop();setIdx(idx);return}setIdx(idx+1)},260/spd);
+  timer=setInterval(()=>{
+    if(idx>=N-1){
+      stop();setIdx(idx);
+      endTimer=setTimeout(()=>setIdx(0),2200);  /* pausa sobre el final y regreso al principio */
+      return
+    }
+    setIdx(idx+1)
+  },260/spd);
 }
 btn.addEventListener('click',playToggle);
 document.getElementById('restart').addEventListener('click',()=>{stop();setIdx(0)});
@@ -582,6 +573,7 @@ function setMode(m){
   bI.setAttribute('aria-selected',m==='mom');bT.setAttribute('aria-selected',m==='shots');
   document.getElementById('legShots').style.display=m==='shots'?'inline-flex':'none';
   document.getElementById('legGlow').style.display=m==='mom'?'inline-flex':'none';
+  bb.style.display=m==='mom'?'':'none';
 }
 bI.addEventListener('click',()=>setMode('mom'));
 bT.addEventListener('click',()=>setMode('shots'));
@@ -591,35 +583,6 @@ let a=0,b=0,z=0;MOM.forEach(p=>{if(p[1]>0)a++;else if(p[1]<0)b++;else z++});
 kTJ.textContent=Math.round(a/N*100)+'%';
 kEQ.textContent=Math.round(z/N*100)+'%';
 kTG.textContent=Math.round(b/N*100)+'%';
-
-/* ============ carrera de xG (SVG propio) ============ */
-(function(){
-  const s=document.getElementById('xg');
-  const W=1000,H=300,pl=46,pr=64,pt=18,pb=36;
-  const xmax=98,ymax=2.4;
-  const px=v=>pl+(v/xmax)*(W-pl-pr), py=v=>H-pb-(v/ymax)*(H-pt-pb);
-  function e2(n,a){const x=document.createElementNS(NS,n);for(const k in a)x.setAttribute(k,a[k]);s.appendChild(x);return x}
-  for(let g=0;g<=2.4001;g+=0.6){
-    e2('line',{x1:pl,x2:W-pr,y1:py(g),y2:py(g),stroke:'rgba(242,239,230,.08)','stroke-width':1});
-    const t=e2('text',{x:pl-8,y:py(g)+4,'text-anchor':'end','font-size':'12px',fill:'var(--faint)','font-family':'Instrument Sans'});t.textContent=g.toFixed(1);
-  }
-  [0,15,30,45,60,75,90].forEach(m=>{
-    const t=e2('text',{x:px(m),y:H-12,'text-anchor':'middle','font-size':'12px',fill:'var(--faint)','font-family':'Instrument Sans'});t.textContent=m+"'";
-  });
-  e2('line',{x1:px(45.5),x2:px(45.5),y1:pt,y2:H-pb,stroke:'rgba(242,239,230,.12)','stroke-dasharray':'3 4'});
-  function stepPath(arr){
-    let sum=0,d=`M ${px(0)} ${py(0)}`,lx=0;
-    arr.forEach(p=>{const x=px(p[0]);d+=` L ${x} ${py(sum)}`;sum+=p[3];d+=` L ${x} ${py(sum)}`;lx=p[0]});
-    d+=` L ${px(xmax)} ${py(sum)}`;return {d,sum};
-  }
-  const hp=stepPath(SH),ap=stepPath(SA);
-  e2('path',{d:ap.d,stroke:TG,'stroke-width':3,fill:'none','stroke-dasharray':'8 5','stroke-linejoin':'round'});
-  e2('path',{d:hp.d,stroke:TJ,'stroke-width':3,fill:'none','stroke-linejoin':'round'});
-  let sum=0;SH.forEach(p=>{sum+=p[3];if(p[4].startsWith('Gol')){e2('circle',{cx:px(p[0]),cy:py(sum),r:6,fill:TJ,stroke:'#0A0F0C','stroke-width':2.5});}});
-  sum=0;SA.forEach(p=>{sum+=p[3];if(p[4].startsWith('Gol')){e2('rect',{x:px(p[0])-5,y:py(sum)-5,width:10,height:10,fill:TG,stroke:'#0A0F0C','stroke-width':2.5});}});
-  const t1=e2('text',{x:W-pr+10,y:py(hp.sum)+5,'font-family':'Archivo','font-weight':'800','font-size':'17px',fill:TJ});t1.textContent=hp.sum.toFixed(2);
-  const t2=e2('text',{x:W-pr+10,y:py(ap.sum)+5,'font-family':'Archivo','font-weight':'800','font-size':'17px',fill:TG});t2.textContent=ap.sum.toFixed(2);
-})();
 
 /* ============ estadísticas ============ */
 const ROWS=[
@@ -638,17 +601,7 @@ ROWS.forEach(r=>{
    (num?`<div class="track"><i style="flex:${(l/tot).toFixed(3)};background:var(--tj)"></i><i style="flex:${(rt/tot).toFixed(3)};background:var(--tg);opacity:.9"></i></div>`:'');
   cont.appendChild(d);
 });
-/* zonas de ataque */
-function zones(id,dat,col){
-  const box=document.getElementById(id);
-  [['Izquierda',dat[0]],['Centro',dat[1]],['Derecha',dat[2]]].forEach(([n,v])=>{
-    const z=document.createElement('div');z.className='zone';
-    z.innerHTML=`<span class="zl">${n}</span><span class="zb"><i style="width:${v}%;background:${col};opacity:.85"></i></span><span class="zv">${v}%</span>`;
-    box.appendChild(z);
-  });
-}
-zones('zonesH',[47,29,24],TJ);
-zones('zonesA',[35,27,38],TG);
+
 
 setIdx(N-1);
 booted=true;
